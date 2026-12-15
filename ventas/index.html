@@ -59,7 +59,7 @@ input:focus{outline:2px solid var(--acc);border-color:var(--acc)}
 .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500;font-size:16px;padding:12px}
 .sum{background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:14px;margin:16px 0}
 .sum b{font-size:19px}
-nav{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav button{font:inherit;font-size:14px;background:none;border:0;color:var(--muted);padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button .i{font-size:22px;line-height:1}
 nav button.on{color:var(--acc);font-weight:700}
@@ -75,6 +75,9 @@ nav button.on{color:var(--acc);font-weight:700}
 .ok-screen{text-align:center;padding:40px 10px}
 .ok-screen .big{font-size:64px}
 .hide{display:none!important}
+nav button{position:relative}.badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--acc);color:var(--accink);font-size:12px;font-weight:800;border-radius:10px;min-width:20px;padding:1px 6px}
+.citem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}.citem .r{display:flex;justify-content:space-between;align-items:center;gap:10px}.citem input{width:130px;text-align:right}.citem .x{font:inherit;font-size:14px;background:none;border:1px solid var(--bad);color:var(--bad);border-radius:8px;padding:6px 12px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));background:var(--ok);color:#06210f;font-weight:700;border-radius:12px;padding:12px 14px;z-index:20;text-align:center}
 .secbar{flex-basis:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:2px}
 .secbar button{font:inherit;font-size:15px;font-weight:600;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;line-height:1.15}
 .secbar button small{font-size:12px;font-weight:500;color:var(--muted)}
@@ -141,9 +144,10 @@ nav button.on{color:var(--acc);font-weight:700}
           <input id="client" type="text" placeholder="Nombre del cliente" autocomplete="off">
           <h2>5 · ¿Ya pagó?</h2>
           <div class="seg"><button id="payOk" class="sel ok">Pagado</button><button id="payPend">Pendiente</button></div>
-          <div id="methWrap"><h2>6 · ¿Cómo pagó?</h2><style>#methWrap .seg{grid-template-columns:1fr 1fr 1fr;gap:8px}#methWrap .seg button{padding:12px 4px;font-size:14px}</style>
+          <div id="methWrap"><h2>6 · ¿Cómo pagó?</h2><style>#methWrap .seg,#cMethSeg{grid-template-columns:1fr 1fr 1fr;gap:8px}#methWrap .seg button,#cMethSeg button{padding:12px 4px;font-size:14px}</style>
           <div class="seg"><button id="mEf">💵 Efectivo</button><button id="mTa">💳 Tarjeta</button><button id="mTr">🏦 Transferencia</button></div></div>
           <div class="sum" id="sum"></div>
+          <button class="btn ghost" id="addCart" style="margin-bottom:10px">🛒 Agregar al carrito (varias prendas)</button>
           <button class="btn" id="save">Registrar venta</button>
           <button class="btn ghost" id="cancel" style="margin-top:10px">Cancelar</button>
         </div>
@@ -157,6 +161,24 @@ nav button.on{color:var(--acc);font-weight:700}
       <button class="btn" id="again">Registrar otra venta</button>
       <button class="btn ghost" id="home" style="margin-top:10px">🏠 Volver al inicio</button>
       <button class="btn ghost" id="undo" style="margin-top:10px">Me equivoqué: anular esta venta</button>
+    </section>
+
+    <!-- CARRITO -->
+    <section id="v-cart" class="hide">
+      <h2>Carrito</h2>
+      <div id="cartEmpty" style="color:var(--muted)">Está vacío. En "Vender" elige una prenda y toca "Agregar al carrito".</div>
+      <div class="list" id="cartList"></div>
+      <div id="cartForm" class="hide">
+        <div class="sum" id="cartTot" style="margin-top:12px"></div>
+        <h2>¿Quién compró? <span style="text-transform:none;letter-spacing:0;color:var(--muted)">(opcional)</span></h2>
+        <input id="cClient" type="text" placeholder="Nombre del cliente" autocomplete="off">
+        <h2>¿Ya pagó?</h2>
+        <div class="seg"><button id="cPayOk" class="sel ok">Pagado</button><button id="cPayPend">Pendiente</button></div>
+        <div id="cMethWrap"><h2>¿Cómo pagó?</h2>
+        <div class="seg" id="cMethSeg"><button id="cEf">💵 Efectivo</button><button id="cTa">💳 Tarjeta</button><button id="cTr">🏦 Transferencia</button></div></div>
+        <button class="btn" id="cartGo" style="margin-top:16px">Cobrar todo</button>
+        <button class="btn ghost" id="cartClear" style="margin-top:10px">Vaciar carrito</button>
+      </div>
     </section>
 
     <!-- VENTAS -->
@@ -176,6 +198,7 @@ nav button.on{color:var(--acc);font-weight:700}
   </main>
   <nav>
     <button data-v="sell" class="on"><span class="i">＋</span>Vender</button>
+    <button data-v="cart"><span class="i">🛒</span>Carrito<span class="badge hide" id="cbadge">0</span></button>
     <button data-v="sales"><span class="i">🧾</span>Ventas</button>
     <button data-v="inv"><span class="i">👖</span>Inventario</button>
   </nav>
@@ -198,6 +221,7 @@ const money=n=>'$'+Math.round(n).toLocaleString('es-MX');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let pin=localStorage.getItem(PIN_KEY)||'', who=localStorage.getItem(WHO_KEY)||'';
 let data={items:[],sales:[]}, queue=JSON.parse(localStorage.getItem(QUEUE_KEY)||'[]');
+let cart=JSON.parse(localStorage.getItem('origin_cart')||'[]'), cPay='Pagado', cMeth='', lastIds=[];
 let sel={model:null,size:null,pay:'Pagado',meth:''}, lastId=null, online=true;
 const SECS=['Hombre','Mujer','Bebé']; let sec=localStorage.getItem('origin_sec')||'Hombre'; if(!SECS.includes(sec)) sec='Hombre';
 const secOfItem=i=>i.s||'Hombre';
@@ -276,7 +300,7 @@ function pickModel(k){
   $('#stepModel').classList.add('hide'); $('#stepRest').classList.remove('hide'); $('#more').classList.add('hide');
   $('#chosen').innerHTML=`<span>${esc(m.m)}<small>${esc(m.b)}</small></span><span class="n">Cambiar</span>`;
   showPhoto(photos(m.b+'|'+m.m));
-  $('#sizes').innerHTML=m.sizes.filter(s=>s.e>0).sort((a,b)=>a.t-b.t).map(s=>`<button class="chip${String(s.t).length>4?' long':''}" data-t="${esc(s.t)}"><b>${esc(s.t)}</b><small>${s.e} pza</small></button>`).join('');
+  $('#sizes').innerHTML=m.sizes.filter(s=>avail(s)>0).sort((a,b)=>a.t-b.t).map(s=>`<button class="chip${String(s.t).length>4?' long':''}" data-t="${esc(s.t)}"><b>${esc(s.t)}</b><small>${avail(s)} pza</small></button>`).join('');
   $('#sizes').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ sel.size=c.dataset.t; $('#sizes').querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===c)); showMore(); });
   window.scrollTo({top:0});
 }
@@ -298,7 +322,7 @@ function sum(){
   if(!sel.model) return;
   const p=+$('#price').value||0, c=$('#client').value.trim();
   $('#sum').innerHTML=`<b>${esc(sel.model.m)}</b> · talla <b>${esc(sel.size)}</b><br>${money(p)} · ${sel.pay}${sel.pay==='Pagado'&&sel.meth?' ('+sel.meth+')':''}${c?' · '+esc(c):''}`;
-  $('#save').disabled=!(sel.size&&p>0&&(sel.pay!=='Pagado'||sel.meth));
+  $('#save').disabled=!(sel.size&&p>0&&(sel.pay!=='Pagado'||sel.meth)); $('#addCart').disabled=!(sel.size&&p>0);
 }
 function setMeth(v){ sel.meth=v; $('#mEf').className=v==='Efectivo'?'sel ok':''; $('#mTa').className=v==='Tarjeta'?'sel ok':''; $('#mTr').className=v==='Transferencia'?'sel ok':''; sum(); }
 function setPay(v){ sel.pay=v; $('#methWrap').classList.toggle('hide',v!=='Pagado'); if(v!=='Pagado'){sel.meth=''; $('#mEf').className=''; $('#mTa').className=''; $('#mTr').className='';} $('#payOk').className=v==='Pagado'?'sel ok':''; $('#payPend').className=v==='Pendiente'?'sel pend':''; sum(); }
@@ -307,14 +331,67 @@ async function save(){
   const c=$('#client').value.trim(), id='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const s={id,b:sel.model.b,m:sel.model.m,t:sel.size,price:String(+$('#price').value),note:(c?'Vendido a '+c:'Vendido en bazar')+(sel.pay==='Pagado'&&sel.meth?' · '+sel.meth:''),pay:sel.pay,who};
   $('#save').disabled=true; $('#save').textContent='Guardando…';
-  lastId=id; let sent=false;
+  lastId=id; lastIds=[id]; let sent=false;
   try{ const r=await call({action:'sale',...s}); if(r.ok) sent=true; else if(r.error==='pin'){logout();return;} else { alert('No se registró: '+r.error); $('#save').textContent='Registrar venta'; $('#save').disabled=false; return; } }
   catch(e){ queue.push(s); localStorage.setItem(QUEUE_KEY,JSON.stringify(queue)); online=false; }
   $('#save').textContent='Registrar venta';
   $('#doneTxt').innerHTML=`${esc(s.m)} · talla ${esc(s.t)}<br><b>${money(+s.price)}</b> · ${s.pay}${s.pay==='Pagado'&&sel.meth?' ('+sel.meth+')':''}`+(sent?'':'<br><span style="color:var(--warn)">Sin señal: quedó guardada en el teléfono y se enviará sola.</span>');
   $('#undo').classList.toggle('hide',!sent);
-  document.querySelectorAll('#v-sell,#v-sales,#v-inv').forEach(e=>e.classList.add('hide')); $('#v-done').classList.remove('hide');
+  document.querySelectorAll('#v-sell,#v-sales,#v-inv,#v-cart').forEach(e=>e.classList.add('hide')); $('#v-done').classList.remove('hide');
   if(sent) await load(); else { const it=data.items.find(i=>i.b===s.b&&i.m===s.m&&i.t===s.t); if(it&&it.e>0) it.e--; data.sales.push({d:todayIso(),b:s.b,m:s.m,t:s.t,p:+s.price,n:s.note,g:s.pay,w:who,id:''}); render(); }
+}
+const avail=s=>s.e-cart.filter(c=>c.b===sel.model.b&&c.m===sel.model.m&&String(c.t)===String(s.t)).length;
+const saveCart=()=>{ localStorage.setItem('origin_cart',JSON.stringify(cart)); renderCart(); };
+function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),1800); }
+function addCart(){
+  const p=+$('#price').value; if(!(sel.size&&p>0)) return;
+  const it=sel.model.sizes.find(s=>String(s.t)===String(sel.size)); if(!it||avail(it)<1){ alert('Ya no hay más piezas de esa talla.'); return; }
+  cart.push({b:sel.model.b,m:sel.model.m,t:sel.size,price:p}); const name=sel.model.m;
+  saveCart(); reset(); toast('Agregado al carrito: '+name+' (carrito: '+cart.length+')');
+}
+function renderCart(){
+  $('#cbadge').textContent=cart.length; $('#cbadge').classList.toggle('hide',!cart.length);
+  $('#cartEmpty').classList.toggle('hide',!!cart.length); $('#cartForm').classList.toggle('hide',!cart.length);
+  $('#cartList').innerHTML=cart.map((c,i)=>`<div class="citem"><div class="r"><b>${esc(c.m)} · T${esc(c.t)}</b><button class="x" data-i="${i}">Quitar</button></div><div class="r"><span style="color:var(--muted);font-size:14px">${esc(c.b)}</span><input type="number" inputmode="numeric" value="${c.price}" data-p="${i}"></div></div>`).join('');
+  $('#cartList').querySelectorAll('.x').forEach(b=>b.onclick=()=>{ cart.splice(+b.dataset.i,1); saveCart(); });
+  $('#cartList').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{ cart[+inp.dataset.p].price=+inp.value||0; localStorage.setItem('origin_cart',JSON.stringify(cart)); cartTot(); });
+  cartTot();
+}
+function cartTot(){
+  const t=cart.reduce((s,c)=>s+(+c.price||0),0);
+  $('#cartTot').innerHTML=`<b>${cart.length} pieza(s)</b> · Total <b>${money(t)}</b>`;
+  $('#cartGo').disabled=!(cart.length&&cart.every(c=>c.price>0)&&(cPay!=='Pagado'||cMeth));
+}
+function setCPay(v){ cPay=v; $('#cPayOk').className=v==='Pagado'?'sel ok':''; $('#cPayPend').className=v==='Pendiente'?'sel pend':''; $('#cMethWrap').classList.toggle('hide',v!=='Pagado'); if(v!=='Pagado') setCMeth(''); cartTot(); }
+function setCMeth(v){ cMeth=v; $('#cEf').className=v==='Efectivo'?'sel ok':''; $('#cTa').className=v==='Tarjeta'?'sel ok':''; $('#cTr').className=v==='Transferencia'?'sel ok':''; cartTot(); }
+async function checkout(){
+  const items=[...cart]; if(!items.length) return;
+  const c=$('#cClient').value.trim(), note=(c?'Vendido a '+c:'Vendido en bazar')+(cPay==='Pagado'&&cMeth?' · '+cMeth:'');
+  $('#cartGo').disabled=true; $('#cartGo').textContent='Guardando…';
+  const failed=[], ids=[]; let okN=0, qN=0, total=0, errs=[];
+  for(const it of items){
+    const id='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const s={id,b:it.b,m:it.m,t:it.t,price:String(it.price),note,pay:cPay,who};
+    try{ const r=await call({action:'sale',...s});
+      if(r.ok){ okN++; ids.push(id); total+=+it.price; }
+      else if(r.error==='pin'){ logout(); return; }
+      else { failed.push(it); errs.push(it.m+' T'+it.t+': '+r.error); } }
+    catch(e){ queue.push(s); localStorage.setItem(QUEUE_KEY,JSON.stringify(queue)); online=false; qN++; total+=+it.price;
+      const inv=data.items.find(i=>i.b===s.b&&i.m===s.m&&String(i.t)===String(s.t)); if(inv&&inv.e>0) inv.e--;
+      data.sales.push({d:todayIso(),b:s.b,m:s.m,t:s.t,p:+s.price,n:note,g:cPay,w:who,id:''}); }
+  }
+  cart=failed; $('#cartGo').textContent='Cobrar todo'; $('#cClient').value=''; saveCart();
+  lastIds=ids; const pm=cPay==='Pagado'&&cMeth?' ('+cMeth+')':'';
+  $('#doneTxt').innerHTML=`<b>${okN+qN} pieza(s)</b> · Total <b>${money(total)}</b> · ${cPay}${pm}`+(qN?'<br><span style="color:var(--warn)">Sin señal: '+qN+' quedaron guardadas en el teléfono y se enviarán solas.</span>':'')+(errs.length?'<br><span style="color:var(--bad)">No se registraron: '+esc(errs.join('; '))+' (siguen en el carrito)</span>':'');
+  $('#undo').textContent='Me equivoqué: anular esta venta'; $('#undo').classList.toggle('hide',!ids.length);
+  document.querySelectorAll('#v-sell,#v-sales,#v-inv,#v-cart').forEach(e=>e.classList.add('hide')); $('#v-done').classList.remove('hide'); $('#back').classList.add('hide');
+  if(okN) await load(); else render();
+}
+async function voidMany(ids){
+  if(!ids.length) return;
+  if(!confirm(ids.length>1?'¿Anular estas '+ids.length+' ventas? Las prendas vuelven al inventario.':'¿Anular esta venta? El pantalón vuelve al inventario.')) return;
+  try{ for(const id of ids){ const r=await call({action:'void',id}); if(!r.ok) alert(r.error); } }catch(e){ alert('Sin señal: no se pudo anular. Inténtalo cuando haya internet.'); return; }
+  await load(); reset();
 }
 async function voidSale(id){
   if(!confirm('¿Anular esta venta? El pantalón vuelve al inventario.')) return;
@@ -322,7 +399,7 @@ async function voidSale(id){
   await load(); if(!$('#v-done').classList.contains('hide')) reset();
 }
 function show(v){
-  ['sell','sales','inv'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v)); $('#v-done').classList.add('hide');
+  ['sell','sales','inv','cart'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v)); $('#v-done').classList.add('hide');
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
 }
 function logout(){ localStorage.removeItem(PIN_KEY); pin=''; start(); }
@@ -341,10 +418,11 @@ $('#pinbtn').onclick=async()=>{
 };
 $('#pin').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pinbtn').click(); });
 $('#q').oninput=render; $('#q2').oninput=render; $('#price').oninput=sum; $('#client').oninput=sum;
+$('#addCart').onclick=addCart; $('#cPayOk').onclick=()=>setCPay('Pagado'); $('#cPayPend').onclick=()=>setCPay('Pendiente'); $('#cEf').onclick=()=>setCMeth('Efectivo'); $('#cTa').onclick=()=>setCMeth('Tarjeta'); $('#cTr').onclick=()=>setCMeth('Transferencia'); $('#cartGo').onclick=checkout; $('#cartClear').onclick=()=>{ if(confirm('¿Vaciar el carrito?')){ cart=[]; saveCart(); } }; renderCart();
 $('#mEf').onclick=()=>setMeth('Efectivo'); $('#mTa').onclick=()=>setMeth('Tarjeta'); $('#mTr').onclick=()=>setMeth('Transferencia'); $('#back').onclick=reset;
 $('#payOk').onclick=()=>setPay('Pagado'); $('#payPend').onclick=()=>setPay('Pendiente');
 $('#save').onclick=save; $('#cancel').onclick=reset; $('#chosen').onclick=reset; $('#again').onclick=reset; $('#home').onclick=reset;
-$('#undo').onclick=()=>voidSale(lastId);
+$('#undo').onclick=()=>voidMany(lastIds);
 $('#whoBtn').onclick=()=>{ who=''; localStorage.removeItem(WHO_KEY); start(); };
 document.querySelectorAll('#whoScreen [data-w]').forEach(b=>b.onclick=()=>{ who=b.dataset.w; localStorage.setItem(WHO_KEY,who); start(); });
 function showTip(){
