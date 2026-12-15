@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="es"><head>
+<meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="robots" content="noindex,nofollow">
@@ -188,7 +189,8 @@ const PH={"Frame|L'Homme Slim Glassel":['m_01','m_02','m_03'],"Frame|L'Homme Sli
 "Joe's|The Brixton California":['m_30','m_31','m_32'],
 "Frame|Guilty OPLPPC291 (mujer)":['w_frame_guilty_1','w_frame_guilty_2','w_frame_guilty_3'],"Frame|Aspire Raw After OPLSPRA291 (mujer)":['w_frame_aspire_1','w_frame_aspire_2','w_frame_aspire_3']};
 Object.assign(PH,{"Anna|Cárdigan crema trenzado":['b_cardigan_trenzado'],"Anna|Cárdigan crema con borde rosa":['b_cardigan_borde_rosa'],"Anna|Abrigo azul con capucha":['b_abrigo_azul'],"Anna|Suéter azul liso":['b_sueter_azul'],"Anna|Suéter rayas rosa y blanco":['b_sueter_rayas'],"Anna|Cárdigan lila":['b_mameluco_salmon'],"Anna|Mameluco salmón con zapatitos":['b_mameluco_salmon'],"Anna|Cárdigan multicolor verde y naranja":['b_cardigan_multicolor'],"Anna|Mameluco crema tejido":['b_mameluco_crema'],"Anna|Cobija trenzada crema":['b_mameluco_crema'],"Anna|Cárdigan degradado rosa":['b_cardigan_degradado'],"Anna|Cárdigan azul y blanco":['b_cardigan_azul_blanco'],"Anna|Cárdigan rosa con cuello de encaje":['b_cardigan_encaje'],"Anna|Cárdigan rosa":['b_cardigan_rosa'],"Anna|Suéter crema con bordado rosa":['b_sueter_bordado_rosa'],"Anna|Suéter crema con bordado azul":['b_sueter_bordado_azul']});
-const photos=k=>(PH[k]||[]).map(n=>'../img/'+n+'.jpg');
+Object.assign(PH,{"Joe's|The Hi Honey Splendor (mujer)": ["https://myer-media.com.au/wcsstore/MyerCatalogAssetStore/images/45/497/2361/101/4/303571060/303571060_1_720x928.webp", "https://myer-media.com.au/wcsstore/MyerCatalogAssetStore/images/45/497/2361/101/4/303571060/303571060_2_720x928.webp", "https://myer-media.com.au/wcsstore/MyerCatalogAssetStore/images/45/497/2361/101/4/303571060/303571060_3_720x928.webp", "https://myer-media.com.au/wcsstore/MyerCatalogAssetStore/images/45/497/2361/101/4/303571060/303571060_4_720x928.webp"], "Joe's|The Hi Honey Bootcut Blissful (mujer)": ["https://n.nordstrommedia.com/it/d1712d80-e7ab-486d-b626-5ca2d5338071.jpeg", "https://n.nordstrommedia.com/it/13d0415e-b554-41c8-98ba-df0fb6ba917c.jpeg", "https://n.nordstrommedia.com/it/883782b3-95d8-4dbb-9723-73c801645149.jpeg", "https://n.nordstrommedia.com/it/875dae95-0e0f-454d-9e92-e183056120f3.jpeg"], "Joe's|The OG Paris (mujer)": ["https://n.nordstrommedia.com/it/df011fe5-064d-4f4e-8a53-f74d73eb41b8.jpeg", "https://n.nordstrommedia.com/it/ca3a69d7-5d2a-4886-adb8-c16e1c5de88e.jpeg", "https://n.nordstrommedia.com/it/77baff73-c08e-420d-92c6-59a51d1dd6d5.jpeg"]});
+const photos=k=>(PH[k]||[]).map(n=>/^https?:/.test(n)?n:'../img/'+n+'.jpg');
 const $=s=>document.querySelector(s);
 const money=n=>'$'+Math.round(n).toLocaleString('es-MX');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
