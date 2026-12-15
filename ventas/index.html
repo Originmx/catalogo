@@ -141,8 +141,8 @@ nav button.on{color:var(--acc);font-weight:700}
           <input id="client" type="text" placeholder="Nombre del cliente" autocomplete="off">
           <h2>5 · ¿Ya pagó?</h2>
           <div class="seg"><button id="payOk" class="sel ok">Pagado</button><button id="payPend">Pendiente</button></div>
-          <div id="methWrap"><h2>6 · ¿Cómo pagó?</h2>
-          <div class="seg"><button id="mEf">💵 Efectivo</button><button id="mTr">🏦 Transferencia</button></div></div>
+          <div id="methWrap"><h2>6 · ¿Cómo pagó?</h2><style>#methWrap .seg{grid-template-columns:1fr 1fr 1fr;gap:8px}#methWrap .seg button{padding:12px 4px;font-size:14px}</style>
+          <div class="seg"><button id="mEf">💵 Efectivo</button><button id="mTa">💳 Tarjeta</button><button id="mTr">🏦 Transferencia</button></div></div>
           <div class="sum" id="sum"></div>
           <button class="btn" id="save">Registrar venta</button>
           <button class="btn ghost" id="cancel" style="margin-top:10px">Cancelar</button>
@@ -300,8 +300,8 @@ function sum(){
   $('#sum').innerHTML=`<b>${esc(sel.model.m)}</b> · talla <b>${esc(sel.size)}</b><br>${money(p)} · ${sel.pay}${sel.pay==='Pagado'&&sel.meth?' ('+sel.meth+')':''}${c?' · '+esc(c):''}`;
   $('#save').disabled=!(sel.size&&p>0&&(sel.pay!=='Pagado'||sel.meth));
 }
-function setMeth(v){ sel.meth=v; $('#mEf').className=v==='Efectivo'?'sel ok':''; $('#mTr').className=v==='Transferencia'?'sel ok':''; sum(); }
-function setPay(v){ sel.pay=v; $('#methWrap').classList.toggle('hide',v!=='Pagado'); if(v!=='Pagado'){sel.meth=''; $('#mEf').className=''; $('#mTr').className='';} $('#payOk').className=v==='Pagado'?'sel ok':''; $('#payPend').className=v==='Pendiente'?'sel pend':''; sum(); }
+function setMeth(v){ sel.meth=v; $('#mEf').className=v==='Efectivo'?'sel ok':''; $('#mTa').className=v==='Tarjeta'?'sel ok':''; $('#mTr').className=v==='Transferencia'?'sel ok':''; sum(); }
+function setPay(v){ sel.pay=v; $('#methWrap').classList.toggle('hide',v!=='Pagado'); if(v!=='Pagado'){sel.meth=''; $('#mEf').className=''; $('#mTa').className=''; $('#mTr').className='';} $('#payOk').className=v==='Pagado'?'sel ok':''; $('#payPend').className=v==='Pendiente'?'sel pend':''; sum(); }
 function reset(){ sel={model:null,size:null,pay:'Pagado',meth:''}; setMeth(''); $('#back').classList.add('hide'); $('#client').value=''; $('#price').value=''; setPay('Pagado'); $('#stepRest').classList.add('hide'); $('#stepModel').classList.remove('hide'); $('#q').value=''; show('sell'); render(); window.scrollTo({top:0}); }
 async function save(){
   const c=$('#client').value.trim(), id='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -341,7 +341,7 @@ $('#pinbtn').onclick=async()=>{
 };
 $('#pin').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pinbtn').click(); });
 $('#q').oninput=render; $('#q2').oninput=render; $('#price').oninput=sum; $('#client').oninput=sum;
-$('#mEf').onclick=()=>setMeth('Efectivo'); $('#mTr').onclick=()=>setMeth('Transferencia'); $('#back').onclick=reset;
+$('#mEf').onclick=()=>setMeth('Efectivo'); $('#mTa').onclick=()=>setMeth('Tarjeta'); $('#mTr').onclick=()=>setMeth('Transferencia'); $('#back').onclick=reset;
 $('#payOk').onclick=()=>setPay('Pagado'); $('#payPend').onclick=()=>setPay('Pendiente');
 $('#save').onclick=save; $('#cancel').onclick=reset; $('#chosen').onclick=reset; $('#again').onclick=reset; $('#home').onclick=reset;
 $('#undo').onclick=()=>voidSale(lastId);
