@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<title>ORIGIN · Registro de ventas</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../favicon.png">
+<style>
+:root{--bg:#000;--card:#111;--ink:#f4f4f4;--muted:#a3a3a3;--line:#2b2b2b;--acc:#d8c4a2;--accink:#1a1206;--ok:#35c46a;--warn:#f0a43a;--bad:#e5534b;
+--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 var(--font);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:5;background:#000;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top img{height:22px;display:block}
+.who{font-size:14px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:20px;padding:6px 12px;color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:16px}
+.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.kpi b{display:block;font-size:24px;line-height:1.1}
+.kpi span{font-size:12px;color:var(--muted)}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin:22px 0 10px}
+input[type=text],input[type=number],input[type=password],input[type=search]{width:100%;font:inherit;font-size:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px}
+input:focus{outline:2px solid var(--acc);border-color:var(--acc)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.item small{display:block;color:var(--muted);font-size:13px}
+.item .n{font-weight:700;font-size:15px;white-space:nowrap}
+.item.sel{border-color:var(--acc);background:#1b170f}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-width:78px;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.chip b{font-size:22px;display:block;line-height:1.1}
+.chip small{color:var(--muted);font-size:12px}
+.chip.sel{background:var(--acc);color:var(--accink);border-color:var(--acc)}.chip.sel small{color:var(--accink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg button{font:inherit;font-weight:600;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px}
+.seg button.sel.ok{background:var(--ok);border-color:var(--ok);color:#06210f}
+.seg button.sel.pend{background:var(--warn);border-color:var(--warn);color:#2a1a02}
+.quick{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.quick button{font:inherit;font-size:15px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:8px 14px}
+.btn{display:block;width:100%;font:inherit;font-weight:700;font-size:19px;border:0;border-radius:14px;padding:18px;background:var(--acc);color:var(--accink)}
+.btn:disabled{opacity:.35}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500;font-size:16px;padding:12px}
+.sum{background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:14px;margin:16px 0}
+.sum b{font-size:19px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{font:inherit;font-size:14px;background:none;border:0;color:var(--muted);padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button .i{font-size:22px;line-height:1}
+nav button.on{color:var(--acc);font-weight:700}
+.banner{border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.banner.off{background:#2a1d05;border:1px solid var(--warn)}
+.banner.err{background:#2a0d0b;border:1px solid var(--bad)}
+.banner button{font:inherit;margin-left:8px;background:var(--ink);color:#000;border:0;border-radius:8px;padding:6px 10px}
+.pill{font-size:12px;font-weight:700;border-radius:10px;padding:2px 8px}
+.pill.p{background:var(--warn);color:#2a1a02}.pill.o{background:var(--ok);color:#06210f}
+.sale{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sale .r{display:flex;justify-content:space-between;gap:8px}
+.sale .x{margin-top:8px;font:inherit;font-size:14px;background:none;border:1px solid var(--bad);color:var(--bad);border-radius:8px;padding:6px 12px}
+.ok-screen{text-align:center;padding:40px 10px}
+.ok-screen .big{font-size:64px}
+.hide{display:none!important}
+.login{max-width:380px;margin:12vh auto 0;padding:24px;text-align:center}
+.login img{height:34px;margin-bottom:24px}
+.login p{color:var(--muted)}
+.err-t{color:var(--bad);min-height:24px}
+</style></head><body>
+
+<section id="login" class="login hide">
+  <img src="../logo.png" alt="ORIGIN">
+  <p>Registro de ventas<br>Escribe la clave para entrar</p>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Clave" style="text-align:center;letter-spacing:.3em">
+  <div class="err-t" id="pinerr"></div>
+  <button class="btn" id="pinbtn">Entrar</button>
+</section>
+
+<div id="app" class="hide">
+  <div class="top"><img src="../logo.png" alt="ORIGIN"><button class="who" id="whoBtn"></button></div>
+  <main>
+    <div id="banner"></div>
+
+    <!-- VENDER -->
+    <section id="v-sell">
+      <div class="kpis"><div class="kpi"><b id="k1">0</b><span>vendidos hoy</span></div><div class="kpi"><b id="k2">$0</b><span>vendido hoy</span></div><div class="kpi"><b id="k3">0</b><span>quedan</span></div></div>
+      <div id="stepModel">
+        <h2>1 · ¿Qué pantalón?</h2>
+        <input id="q" type="search" placeholder="Buscar (Joe's, Frame, Kinetic…)" autocomplete="off">
+        <div class="list" id="models" style="margin-top:10px"></div>
+      </div>
+      <div id="stepRest" class="hide">
+        <h2>1 · Pantalón</h2>
+        <button class="item sel" id="chosen"></button>
+        <h2>2 · ¿Qué talla?</h2>
+        <div class="chips" id="sizes"></div>
+        <div id="more" class="hide">
+          <h2>3 · Precio</h2>
+          <input id="price" type="number" inputmode="numeric" placeholder="Precio de venta">
+          <div class="quick" id="quick"></div>
+          <h2>4 · ¿Quién lo compró? <span style="text-transform:none;letter-spacing:0;color:var(--muted)">(opcional)</span></h2>
+          <input id="client" type="text" placeholder="Nombre del cliente" autocomplete="off">
+          <h2>5 · ¿Ya pagó?</h2>
+          <div class="seg"><button id="payOk" class="sel ok">Pagado</button><button id="payPend">Pendiente</button></div>
+          <div class="sum" id="sum"></div>
+          <button class="btn" id="save">Registrar venta</button>
+          <button class="btn ghost" id="cancel" style="margin-top:10px">Cancelar</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-done" class="hide ok-screen">
+      <div class="big">✅</div>
+      <h1 style="margin:8px 0">¡Venta registrada!</h1>
+      <p id="doneTxt" style="color:var(--muted)"></p>
+      <button class="btn" id="again">Registrar otra venta</button>
+      <button class="btn ghost" id="undo" style="margin-top:10px">Me equivoqué: anular esta venta</button>
+    </section>
+
+    <!-- VENTAS -->
+    <section id="v-sales" class="hide">
+      <div class="kpis"><div class="kpi"><b id="s1">0</b><span>vendidos (total)</span></div><div class="kpi"><b id="s2">$0</b><span>dinero vendido</span></div><div class="kpi"><b id="s3">$0</b><span>por cobrar</span></div></div>
+      <h2>Ventas registradas</h2>
+      <div class="list" id="salesList"></div>
+    </section>
+
+    <!-- INVENTARIO -->
+    <section id="v-inv" class="hide">
+      <h2>Lo que queda</h2>
+      <input id="q2" type="search" placeholder="Buscar modelo" autocomplete="off" style="margin-bottom:10px">
+      <div class="list" id="invList"></div>
+    </section>
+  </main>
+  <nav>
+    <button data-v="sell" class="on"><span class="i">＋</span>Vender</button>
+    <button data-v="sales"><span class="i">🧾</span>Ventas</button>
+    <button data-v="inv"><span class="i">👖</span>Inventario</button>
+  </nav>
+</div>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbyogqAc-AfWmfAB_jUaM_h-0eb1qM5Sr0uMCF3bTI8ax4uU-8PqNhZmvDRhNsztFE1y/exec';
+const PIN_KEY='origin_pin',WHO_KEY='origin_who',CACHE_KEY='origin_cache',QUEUE_KEY='origin_queue';
+const $=s=>document.querySelector(s);
+const money=n=>'$'+Math.round(n).toLocaleString('es-MX');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pin=localStorage.getItem(PIN_KEY)||'', who=localStorage.getItem(WHO_KEY)||'';
+let data={items:[],sales:[]}, queue=JSON.parse(localStorage.getItem(QUEUE_KEY)||'[]');
+let sel={model:null,size:null,pay:'Pagado'}, lastId=null, online=true;
+
+function iso(d){ if(!d) return ''; if(/^\d{4}-\d{2}-\d{2}/.test(d)) return d.slice(0,10); const m=String(d).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''; }
+function todayIso(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+const mk=s=>s.b+'|'+s.m;
+
+async function call(params){
+  const u=new URL(API); u.searchParams.set('pin',pin);
+  for(const k in params) u.searchParams.set(k,params[k]);
+  const r=await fetch(u.toString(),{redirect:'follow'});
+  return r.json();
+}
+async function load(){
+  try{
+    const r=await call({action:'list'});
+    if(!r.ok){ if(r.error==='pin'){ logout(); return false;} throw new Error(r.error); }
+    data={items:r.items,sales:r.sales}; localStorage.setItem(CACHE_KEY,JSON.stringify(data)); online=true;
+  }catch(e){ online=false; const c=localStorage.getItem(CACHE_KEY); if(c) data=JSON.parse(c); }
+  applyQueueLocally(); render(); return true;
+}
+function applyQueueLocally(){ // restar del inventario las ventas aun no enviadas
+  for(const q of queue){ const it=data.items.find(i=>i.b===q.b&&i.m===q.m&&i.t===q.t); if(it&&it.e>0) it.e--; }
+}
+function banner(){
+  let h='';
+  if(!online) h+=`<div class="banner off">Sin señal: se muestran los últimos datos guardados. Puedes seguir registrando; se envían solas cuando regrese el internet.</div>`;
+  if(queue.length) h+=`<div class="banner off">${queue.length} venta(s) guardada(s) en este teléfono, por enviar. <button id="retry">Enviar ahora</button></div>`;
+  $('#banner').innerHTML=h; const b=$('#retry'); if(b) b.onclick=flush;
+}
+async function flush(){
+  if(!queue.length) return;
+  const rest=[];
+  for(const q of queue){
+    try{ const r=await call({action:'sale',...q}); if(!r.ok){ if(r.error==='pin'){logout();return;} if(/existencia|existe/i.test(r.error||'')){ alert('No se pudo registrar '+q.m+' talla '+q.t+': '+r.error); continue; } rest.push(q);} }
+    catch(e){ rest.push(q); }
+  }
+  queue=rest; localStorage.setItem(QUEUE_KEY,JSON.stringify(queue));
+  await load();
+}
+
+function models(filter=''){
+  const map=new Map();
+  for(const i of data.items){ const k=mk(i); if(!map.has(k)) map.set(k,{b:i.b,m:i.m,p:i.p,pm:i.pm,tot:0,sizes:[]}); const o=map.get(k); o.tot+=i.e; o.sizes.push(i); }
+  let a=[...map.values()]; const f=filter.trim().toLowerCase();
+  if(f) a=a.filter(x=>(x.b+' '+x.m).toLowerCase().includes(f));
+  return a;
+}
+function render(){
+  banner();
+  const left=data.items.reduce((s,i)=>s+i.e,0);
+  const hoy=data.sales.filter(s=>iso(s.d)===todayIso());
+  $('#k1').textContent=hoy.length; $('#k2').textContent=money(hoy.reduce((s,x)=>s+x.p,0)); $('#k3').textContent=left;
+  // modelos
+  const ms=models($('#q').value).filter(x=>x.tot>0);
+  $('#models').innerHTML=ms.length?ms.map(x=>`<button class="item" data-k="${esc(x.b+'|'+x.m)}"><span>${esc(x.m)}<small>${esc(x.b)}</small></span><span class="n">${x.tot} pza</span></button>`).join(''):'<p style="color:var(--muted)">No hay modelos con ese nombre.</p>';
+  $('#models').querySelectorAll('.item').forEach(b=>b.onclick=()=>pickModel(b.dataset.k));
+  // ventas
+  const total=data.sales.reduce((s,x)=>s+x.p,0), pend=data.sales.filter(x=>x.g==='Pendiente').reduce((s,x)=>s+x.p,0);
+  $('#s1').textContent=data.sales.length; $('#s2').textContent=money(total); $('#s3').textContent=money(pend);
+  $('#salesList').innerHTML=[...data.sales].reverse().map(s=>`<div class="sale"><div class="r"><b>${esc(s.m)} · T${esc(s.t)}</b><b>${money(s.p)}</b></div><div class="r" style="color:var(--muted);font-size:14px"><span>${esc(s.n||'')} ${s.w?'· '+esc(s.w):''}</span><span><span class="pill ${s.g==='Pendiente'?'p':'o'}">${esc(s.g||'Pagado')}</span></span></div><div style="color:var(--muted);font-size:13px">${esc(iso(s.d).split('-').reverse().slice(0,2).join('/'))}</div>${s.id?`<button class="x" data-id="${esc(s.id)}">Anular</button>`:''}</div>`).join('')||'<p style="color:var(--muted)">Todavía no hay ventas.</p>';
+  $('#salesList').querySelectorAll('.x').forEach(b=>b.onclick=()=>voidSale(b.dataset.id));
+  // inventario
+  const f2=$('#q2').value; const ms2=models(f2).filter(x=>x.tot>0);
+  $('#invList').innerHTML=ms2.map(x=>`<div class="sale"><div class="r"><b>${esc(x.m)}</b><b>${x.tot}</b></div><div style="color:var(--muted);font-size:14px">${esc(x.b)}</div><div style="margin-top:6px;font-size:15px">${x.sizes.filter(s=>s.e>0).map(s=>`T${esc(s.t)}: <b>${s.e}</b>`).join(' &nbsp; ')}</div></div>`).join('');
+}
+function pickModel(k){
+  const m=models().find(x=>(x.b+'|'+x.m)===k); sel={model:m,size:null,pay:'Pagado'};
+  $('#stepModel').classList.add('hide'); $('#stepRest').classList.remove('hide'); $('#more').classList.add('hide');
+  $('#chosen').innerHTML=`<span>${esc(m.m)}<small>${esc(m.b)}</small></span><span class="n">Cambiar</span>`;
+  $('#sizes').innerHTML=m.sizes.filter(s=>s.e>0).sort((a,b)=>a.t-b.t).map(s=>`<button class="chip" data-t="${esc(s.t)}"><b>${esc(s.t)}</b><small>${s.e} pza</small></button>`).join('');
+  $('#sizes').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ sel.size=c.dataset.t; $('#sizes').querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===c)); showMore(); });
+  window.scrollTo({top:0});
+}
+function showMore(){
+  $('#more').classList.remove('hide'); const m=sel.model;
+  if(!$('#price').value||$('#price').dataset.k!==m.b+m.m){ $('#price').value=m.p; $('#price').dataset.k=m.b+m.m; }
+  $('#quick').innerHTML=`<button data-v="${m.p}">Lista ${money(m.p)}</button>`+(m.pm&&m.pm!==m.p?`<button data-v="${m.pm}">Mínimo ${money(m.pm)}</button>`:'');
+  $('#quick').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#price').value=b.dataset.v;sum();});
+  sum(); setTimeout(()=>$('#more').scrollIntoView({behavior:'smooth',block:'start'}),50);
+}
+function sum(){
+  const p=+$('#price').value||0, c=$('#client').value.trim();
+  $('#sum').innerHTML=`<b>${esc(sel.model.m)}</b> · talla <b>${esc(sel.size)}</b><br>${money(p)} · ${sel.pay}${c?' · '+esc(c):''}`;
+  $('#save').disabled=!(sel.size&&p>0);
+}
+function setPay(v){ sel.pay=v; $('#payOk').className=v==='Pagado'?'sel ok':''; $('#payPend').className=v==='Pendiente'?'sel pend':''; sum(); }
+function reset(){ sel={model:null,size:null,pay:'Pagado'}; $('#client').value=''; $('#price').value=''; setPay('Pagado'); $('#stepRest').classList.add('hide'); $('#stepModel').classList.remove('hide'); $('#q').value=''; show('sell'); render(); window.scrollTo({top:0}); }
+async function save(){
+  const c=$('#client').value.trim(), id='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const s={id,b:sel.model.b,m:sel.model.m,t:sel.size,price:String(+$('#price').value),note:c?'Vendido a '+c:'Vendido en bazar',pay:sel.pay,who};
+  $('#save').disabled=true; $('#save').textContent='Guardando…';
+  lastId=id; let sent=false;
+  try{ const r=await call({action:'sale',...s}); if(r.ok) sent=true; else if(r.error==='pin'){logout();return;} else { alert('No se registró: '+r.error); $('#save').textContent='Registrar venta'; $('#save').disabled=false; return; } }
+  catch(e){ queue.push(s); localStorage.setItem(QUEUE_KEY,JSON.stringify(queue)); online=false; }
+  $('#save').textContent='Registrar venta';
+  $('#doneTxt').innerHTML=`${esc(s.m)} · talla ${esc(s.t)}<br><b>${money(+s.price)}</b> · ${s.pay}`+(sent?'':'<br><span style="color:var(--warn)">Sin señal: quedó guardada en el teléfono y se enviará sola.</span>');
+  $('#undo').classList.toggle('hide',!sent);
+  document.querySelectorAll('#v-sell,#v-sales,#v-inv').forEach(e=>e.classList.add('hide')); $('#v-done').classList.remove('hide');
+  if(sent) await load(); else { const it=data.items.find(i=>i.b===s.b&&i.m===s.m&&i.t===s.t); if(it&&it.e>0) it.e--; data.sales.push({d:todayIso(),b:s.b,m:s.m,t:s.t,p:+s.price,n:s.note,g:s.pay,w:who,id:''}); render(); }
+}
+async function voidSale(id){
+  if(!confirm('¿Anular esta venta? El pantalón vuelve al inventario.')) return;
+  try{ const r=await call({action:'void',id}); if(!r.ok) alert(r.error); }catch(e){ alert('Sin señal: no se pudo anular. Inténtalo cuando haya internet.'); return; }
+  await load(); if(!$('#v-done').classList.contains('hide')) reset();
+}
+function show(v){
+  ['sell','sales','inv'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v)); $('#v-done').classList.add('hide');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+}
+function logout(){ localStorage.removeItem(PIN_KEY); pin=''; start(); }
+async function start(){
+  if(!pin){ $('#app').classList.add('hide'); $('#login').classList.remove('hide'); return; }
+  $('#login').classList.add('hide');
+  if(!who){ who=prompt('¿Quién registra? (por ejemplo: Cesar o Mamá)')||'Sin nombre'; localStorage.setItem(WHO_KEY,who); }
+  $('#whoBtn').textContent=who; $('#app').classList.remove('hide');
+  const c=localStorage.getItem(CACHE_KEY); if(c){ data=JSON.parse(c); applyQueueLocally(); render(); }
+  if(await load() && queue.length) flush();
+}
+$('#pinbtn').onclick=async()=>{
+  const p=$('#pin').value.trim(); if(!p) return; pin=p; $('#pinerr').textContent='Revisando…';
+  try{ const r=await call({action:'list'}); if(r.ok){ localStorage.setItem(PIN_KEY,p); $('#pinerr').textContent=''; start(); } else { pin=''; $('#pinerr').textContent='Clave incorrecta'; } }
+  catch(e){ pin=''; $('#pinerr').textContent='No hay conexión. Intenta de nuevo.'; }
+};
+$('#pin').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pinbtn').click(); });
+$('#q').oninput=render; $('#q2').oninput=render; $('#price').oninput=sum; $('#client').oninput=sum;
+$('#payOk').onclick=()=>setPay('Pagado'); $('#payPend').onclick=()=>setPay('Pendiente');
+$('#save').onclick=save; $('#cancel').onclick=reset; $('#chosen').onclick=reset; $('#again').onclick=reset;
+$('#undo').onclick=()=>voidSale(lastId);
+$('#whoBtn').onclick=()=>{ const n=prompt('¿Quién registra?',who); if(n){ who=n; localStorage.setItem(WHO_KEY,n); $('#whoBtn').textContent=n; } };
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+window.addEventListener('online',()=>{ flush(); });
+start();
+</script></body></html>
