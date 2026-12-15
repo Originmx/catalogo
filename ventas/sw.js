@@ -1,4 +1,4 @@
-const C='origin-ventas-v3',SHELL=['./','../logo.png','icon-192.png'];
+const C='origin-ventas-v4',SHELL=['./','../logo.png','icon-192.png'];
 const IMGS=['m_01','m_02','m_03','m_04','m_05','m_06','m_07','m_08','m_09','m_10','m_11','m_15','m_16','m_17','m_18','m_19','m_20','m_21','m_22','m_23','m_24','m_25','m_26','m_27','m_28','m_29','m_30','m_31','m_32','ironheart_front','ironheart_back','ironheart_model','w_frame_guilty_1','w_frame_guilty_2','w_frame_guilty_3','w_frame_aspire_1','w_frame_aspire_2','w_frame_aspire_3'].map(n=>'../img/'+n+'.jpg');
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL).then(()=>Promise.all(IMGS.map(u=>c.add(u).catch(()=>{}))))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
