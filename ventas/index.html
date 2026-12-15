@@ -69,6 +69,15 @@ nav button.on{color:var(--acc);font-weight:700}
 .ok-screen{text-align:center;padding:40px 10px}
 .ok-screen .big{font-size:64px}
 .hide{display:none!important}
+.th{width:52px;height:68px;flex:none;border-radius:8px;object-fit:cover;object-position:center top;background:#1a1a1a;border:1px solid var(--line)}
+.th.none{display:flex;align-items:center;justify-content:center;font-size:22px;color:#555}
+.item .l{display:flex;align-items:center;gap:12px;min-width:0}
+.photo{position:relative;margin:4px 0 8px;border-radius:14px;overflow:hidden;background:#161616;border:1px solid var(--line)}
+.photo img.main{display:block;width:100%;max-height:34vh;object-fit:contain;background:#111}
+.photo .nophoto{padding:26px 16px;text-align:center;color:var(--muted);font-size:15px}
+.pthumbs{display:flex;gap:8px;padding:8px;justify-content:center}
+.pthumbs img{width:48px;height:62px;object-fit:cover;object-position:center top;border-radius:8px;border:2px solid var(--line);opacity:.7}
+.pthumbs img.on{border-color:var(--acc);opacity:1}
 .tip{background:#15120b;border:1px solid var(--acc);border-radius:14px;padding:14px;margin-bottom:14px;font-size:15px;position:relative}
 .tip b{color:var(--acc)}.tip button{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);font-size:22px;padding:6px 10px}
 .tip .sh{display:inline-block;border:1px solid var(--muted);border-radius:6px;padding:0 6px;font-size:14px}
@@ -110,6 +119,7 @@ nav button.on{color:var(--acc);font-weight:700}
       <div id="stepRest" class="hide">
         <h2>1 · Pantalón</h2>
         <button class="item sel" id="chosen"></button>
+        <div class="photo" id="photoBox"></div>
         <h2>2 · ¿Qué talla?</h2>
         <div class="chips" id="sizes"></div>
         <div id="more" class="hide">
@@ -159,6 +169,13 @@ nav button.on{color:var(--acc);font-weight:700}
 <script>
 const API='https://script.google.com/macros/s/AKfycbyogqAc-AfWmfAB_jUaM_h-0eb1qM5Sr0uMCF3bTI8ax4uU-8PqNhZmvDRhNsztFE1y/exec';
 const PIN_KEY='origin_pin',WHO_KEY='origin_who',CACHE_KEY='origin_cache',QUEUE_KEY='origin_queue';
+const PH={"Frame|L'Homme Slim Glassel":['m_01','m_02','m_03'],"Frame|L'Homme Slim Cerritos":['m_04','m_05'],"Frame|L'Homme Slim Chemist":['m_06','m_07','m_08'],
+"Iron Heart|Iron Heart 555S Slim Cut":['ironheart_front','ironheart_back','ironheart_model'],
+"Joe's|The Brixton Dillon":['m_09','m_10','m_11'],"Joe's|The Legend Axton":['m_15','m_16','m_17'],"Joe's|The Classic Louisiana":['m_18','m_19','m_20'],
+"Joe's|The Classic Axton":['m_21','m_22','m_23'],"Joe's|The Classic Illinois":['m_24','m_25','m_26'],"Joe's|The Brixton Captiva":['m_27','m_28','m_29'],
+"Joe's|The Brixton California":['m_30','m_31','m_32'],
+"Frame|Guilty OPLPPC291 (mujer)":['w_frame_guilty_1','w_frame_guilty_2','w_frame_guilty_3'],"Frame|Aspire Raw After OPLSPRA291 (mujer)":['w_frame_aspire_1','w_frame_aspire_2','w_frame_aspire_3']};
+const photos=k=>(PH[k]||[]).map(n=>'../img/'+n+'.jpg');
 const $=s=>document.querySelector(s);
 const money=n=>'$'+Math.round(n).toLocaleString('es-MX');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -218,7 +235,7 @@ function render(){
   $('#k1').textContent=hoy.length; $('#k2').textContent=money(hoy.reduce((s,x)=>s+x.p,0)); $('#k3').textContent=left;
   // modelos
   const ms=models($('#q').value).filter(x=>x.tot>0);
-  $('#models').innerHTML=ms.length?ms.map(x=>`<button class="item" data-k="${esc(x.b+'|'+x.m)}"><span>${esc(x.m)}<small>${esc(x.b)}</small></span><span class="n">${x.tot} pza</span></button>`).join(''):'<p style="color:var(--muted)">No hay modelos con ese nombre.</p>';
+  $('#models').innerHTML=ms.length?ms.map(x=>`<button class="item" data-k="${esc(x.b+'|'+x.m)}"><span class="l">${photos(x.b+'|'+x.m)[0]?`<img class="th" loading="lazy" src="${photos(x.b+'|'+x.m)[0]}" alt="">`:'<span class="th none">👖</span>'}<span>${esc(x.m)}<small>${esc(x.b)}</small></span></span><span class="n">${x.tot} pza</span></button>`).join(''):'<p style="color:var(--muted)">No hay modelos con ese nombre.</p>';
   $('#models').querySelectorAll('.item').forEach(b=>b.onclick=()=>pickModel(b.dataset.k));
   // ventas
   const total=data.sales.reduce((s,x)=>s+x.p,0), pend=data.sales.filter(x=>x.g==='Pendiente').reduce((s,x)=>s+x.p,0);
@@ -233,9 +250,16 @@ function pickModel(k){
   const m=models().find(x=>(x.b+'|'+x.m)===k); sel={model:m,size:null,pay:'Pagado'};
   $('#stepModel').classList.add('hide'); $('#stepRest').classList.remove('hide'); $('#more').classList.add('hide');
   $('#chosen').innerHTML=`<span>${esc(m.m)}<small>${esc(m.b)}</small></span><span class="n">Cambiar</span>`;
+  showPhoto(photos(m.b+'|'+m.m));
   $('#sizes').innerHTML=m.sizes.filter(s=>s.e>0).sort((a,b)=>a.t-b.t).map(s=>`<button class="chip" data-t="${esc(s.t)}"><b>${esc(s.t)}</b><small>${s.e} pza</small></button>`).join('');
   $('#sizes').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ sel.size=c.dataset.t; $('#sizes').querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===c)); showMore(); });
   window.scrollTo({top:0});
+}
+function showPhoto(a){
+  const box=$('#photoBox');
+  if(!a.length){ box.innerHTML='<div class="nophoto">Este modelo todavía no tiene foto en la app.<br>Confirma el nombre y la talla.</div>'; return; }
+  box.innerHTML='<img class="main" src="'+a[0]+'" alt="">'+(a.length>1?'<div class="pthumbs">'+a.map((u,i)=>'<img src="'+u+'" data-i="'+i+'" class="'+(i?'':'on')+'" alt="">').join('')+'</div>':'');
+  box.querySelectorAll('.pthumbs img').forEach(t=>t.onclick=()=>{ box.querySelector('.main').src=a[+t.dataset.i]; box.querySelectorAll('.pthumbs img').forEach(x=>x.classList.toggle('on',x===t)); });
 }
 function showMore(){
   $('#more').classList.remove('hide'); const m=sel.model;
@@ -246,6 +270,7 @@ function showMore(){
   sum(); setTimeout(()=>$('#more').scrollIntoView({behavior:'smooth',block:'start'}),50);
 }
 function sum(){
+  if(!sel.model) return;
   const p=+$('#price').value||0, c=$('#client').value.trim();
   $('#sum').innerHTML=`<b>${esc(sel.model.m)}</b> · talla <b>${esc(sel.size)}</b><br>${money(p)} · ${sel.pay}${c?' · '+esc(c):''}`;
   $('#save').disabled=!(sel.size&&p>0);
