@@ -1,26 +1,35 @@
 <!doctype html>
 <html lang="es"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="ORIGIN Ventas">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
 <title>ORIGIN · Registro de ventas</title>
 <link rel="icon" type="image/png" href="../favicon.png">
-<link rel="apple-touch-icon" href="../favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--bg:#000;--card:#111;--ink:#f4f4f4;--muted:#a3a3a3;--line:#2b2b2b;--acc:#d8c4a2;--accink:#1a1206;--ok:#35c46a;--warn:#f0a43a;--bad:#e5534b;
 --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 var(--font);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-.top{position:sticky;top:0;z-index:5;background:#000;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+button,input{touch-action:manipulation}
+body{margin:0;-webkit-user-select:none;user-select:none;background:var(--bg);color:var(--ink);font:17px/1.4 var(--font);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:5;background:#000;border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px}
 .top img{height:22px;display:block}
 .who{font-size:14px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:20px;padding:6px 12px;color:var(--ink)}
-main{max-width:640px;margin:0 auto;padding:16px}
+main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left))}
 .kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
 .kpi b{display:block;font-size:24px;line-height:1.1}
 .kpi span{font-size:12px;color:var(--muted)}
 h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin:22px 0 10px}
+input{-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}
 input[type=text],input[type=number],input[type=password],input[type=search]{width:100%;font:inherit;font-size:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px}
 input:focus{outline:2px solid var(--acc);border-color:var(--acc)}
 .list{display:flex;flex-direction:column;gap:8px}
@@ -60,7 +69,12 @@ nav button.on{color:var(--acc);font-weight:700}
 .ok-screen{text-align:center;padding:40px 10px}
 .ok-screen .big{font-size:64px}
 .hide{display:none!important}
-.login{max-width:380px;margin:12vh auto 0;padding:24px;text-align:center}
+.tip{background:#15120b;border:1px solid var(--acc);border-radius:14px;padding:14px;margin-bottom:14px;font-size:15px;position:relative}
+.tip b{color:var(--acc)}.tip button{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);font-size:22px;padding:6px 10px}
+.tip .sh{display:inline-block;border:1px solid var(--muted);border-radius:6px;padding:0 6px;font-size:14px}
+.who-btns{display:grid;gap:12px;margin:18px 0}.who-btns .btn{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn{min-height:56px}.chip{min-height:64px}.item{min-height:60px}.seg button{min-height:56px}
+.login{max-width:380px;margin:0 auto;padding:calc(10vh + env(safe-area-inset-top)) 24px 24px;text-align:center}
 .login img{height:34px;margin-bottom:24px}
 .login p{color:var(--muted)}
 .err-t{color:var(--bad);min-height:24px}
@@ -74,10 +88,16 @@ nav button.on{color:var(--acc);font-weight:700}
   <button class="btn" id="pinbtn">Entrar</button>
 </section>
 
+<section id="whoScreen" class="login hide">
+  <img src="../logo.png" alt="ORIGIN">
+  <p>¿Quién va a registrar ventas?</p>
+  <div class="who-btns"><button class="btn" data-w="Cesar">Cesar</button><button class="btn" data-w="Mamá">Mamá</button></div>
+</section>
+
 <div id="app" class="hide">
   <div class="top"><img src="../logo.png" alt="ORIGIN"><button class="who" id="whoBtn"></button></div>
   <main>
-    <div id="banner"></div>
+    <div id="tip"></div><div id="banner"></div>
 
     <!-- VENDER -->
     <section id="v-sell">
@@ -257,8 +277,8 @@ function logout(){ localStorage.removeItem(PIN_KEY); pin=''; start(); }
 async function start(){
   if(!pin){ $('#app').classList.add('hide'); $('#login').classList.remove('hide'); return; }
   $('#login').classList.add('hide');
-  if(!who){ who=prompt('¿Quién registra? (por ejemplo: Cesar o Mamá)')||'Sin nombre'; localStorage.setItem(WHO_KEY,who); }
-  $('#whoBtn').textContent=who; $('#app').classList.remove('hide');
+  if(!who){ $('#app').classList.add('hide'); $('#whoScreen').classList.remove('hide'); return; }
+  $('#whoScreen').classList.add('hide'); $('#whoBtn').textContent=who; showTip(); $('#app').classList.remove('hide');
   const c=localStorage.getItem(CACHE_KEY); if(c){ data=JSON.parse(c); applyQueueLocally(); render(); }
   if(await load() && queue.length) flush();
 }
@@ -272,7 +292,14 @@ $('#q').oninput=render; $('#q2').oninput=render; $('#price').oninput=sum; $('#cl
 $('#payOk').onclick=()=>setPay('Pagado'); $('#payPend').onclick=()=>setPay('Pendiente');
 $('#save').onclick=save; $('#cancel').onclick=reset; $('#chosen').onclick=reset; $('#again').onclick=reset;
 $('#undo').onclick=()=>voidSale(lastId);
-$('#whoBtn').onclick=()=>{ const n=prompt('¿Quién registra?',who); if(n){ who=n; localStorage.setItem(WHO_KEY,n); $('#whoBtn').textContent=n; } };
+$('#whoBtn').onclick=()=>{ who=''; localStorage.removeItem(WHO_KEY); start(); };
+document.querySelectorAll('#whoScreen [data-w]').forEach(b=>b.onclick=()=>{ who=b.dataset.w; localStorage.setItem(WHO_KEY,who); start(); });
+function showTip(){
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent), standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  if(ios&&!standalone&&!localStorage.getItem('origin_tip')) $('#tip').innerHTML='<div class="tip"><button id="tipx" aria-label="Cerrar">×</button><b>Instálala en tu iPhone</b><br>Toca <span class="sh">Compartir ⎋</span> (abajo en Safari) y luego <b>“Agregar a inicio”</b>. Te queda como una app con el logo de ORIGIN.</div>';
+  const x=$('#tipx'); if(x) x.onclick=()=>{ localStorage.setItem('origin_tip','1'); $('#tip').innerHTML=''; };
+}
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 window.addEventListener('online',()=>{ flush(); });
 start();
