@@ -24,6 +24,11 @@ body{margin:0;-webkit-user-select:none;user-select:none;background:var(--bg);col
 .top img{height:22px;display:block}
 .who{font-size:14px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:20px;padding:6px 12px;color:var(--ink)}
 main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left))}
+.secsum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:14px}
+.secsum .st{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:6px 0}
+.secsum .sr{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.secsum .sr.on b:first-child{text-decoration:underline}
+.secsum small{display:block;color:var(--muted);font-size:12px}.secsum .num{text-align:right}.secsum .sr b{font-size:16px}.secsum .tot{font-weight:700}
 .kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
 .kpi b{display:block;font-size:24px;line-height:1.1}
@@ -154,6 +159,7 @@ nav button.on{color:var(--acc);font-weight:700}
     <section id="v-sales" class="hide">
       <div class="kpis"><div class="kpi"><b id="s1">0</b><span>vendidos (total)</span></div><div class="kpi"><b id="s2">$0</b><span>dinero vendido</span></div><div class="kpi"><b id="s3">$0</b><span>por cobrar</span></div></div>
       <h2>Ventas registradas</h2>
+      <div id="secSum"></div>
       <div class="list" id="salesList"></div>
     </section>
 
@@ -180,6 +186,7 @@ const PH={"Frame|L'Homme Slim Glassel":['m_01','m_02','m_03'],"Frame|L'Homme Sli
 "Joe's|The Classic Axton":['m_21','m_22','m_23'],"Joe's|The Classic Illinois":['m_24','m_25','m_26'],"Joe's|The Brixton Captiva":['m_27','m_28','m_29'],
 "Joe's|The Brixton California":['m_30','m_31','m_32'],
 "Frame|Guilty OPLPPC291 (mujer)":['w_frame_guilty_1','w_frame_guilty_2','w_frame_guilty_3'],"Frame|Aspire Raw After OPLSPRA291 (mujer)":['w_frame_aspire_1','w_frame_aspire_2','w_frame_aspire_3']};
+Object.assign(PH,{"Anna|Cárdigan crema trenzado":['b_cardigan_trenzado'],"Anna|Cárdigan crema con borde rosa":['b_cardigan_borde_rosa'],"Anna|Abrigo azul con capucha":['b_abrigo_azul'],"Anna|Suéter azul liso":['b_sueter_azul'],"Anna|Suéter rayas rosa y blanco":['b_sueter_rayas'],"Anna|Cárdigan lila":['b_mameluco_salmon'],"Anna|Mameluco salmón con zapatitos":['b_mameluco_salmon'],"Anna|Cárdigan multicolor verde y naranja":['b_cardigan_multicolor'],"Anna|Mameluco crema tejido":['b_mameluco_crema'],"Anna|Cobija trenzada crema":['b_mameluco_crema'],"Anna|Cárdigan degradado rosa":['b_cardigan_degradado'],"Anna|Cárdigan azul y blanco":['b_cardigan_azul_blanco'],"Anna|Cárdigan rosa con cuello de encaje":['b_cardigan_encaje'],"Anna|Cárdigan rosa":['b_cardigan_rosa'],"Anna|Suéter crema con bordado rosa":['b_sueter_bordado_rosa'],"Anna|Suéter crema con bordado azul":['b_sueter_bordado_azul']});
 const photos=k=>(PH[k]||[]).map(n=>'../img/'+n+'.jpg');
 const $=s=>document.querySelector(s);
 const money=n=>'$'+Math.round(n).toLocaleString('es-MX');
@@ -251,6 +258,8 @@ function render(){
   // ventas
   const total=mySales.reduce((s,x)=>s+x.p,0), pend=mySales.filter(x=>x.g==='Pendiente').reduce((s,x)=>s+x.p,0);
   $('#s1').textContent=mySales.length; $('#s2').textContent=money(total); $('#s3').textContent=money(pend);
+  const OWN={Hombre:'Cesar',Mujer:'Mamá',Bebé:'Mamá'};
+  $('#secSum').innerHTML='<div class="secsum"><div class="st">Ventas por sección</div>'+SECS.map(n=>{const a=data.sales.filter(x=>secOfSale(x)===n);const t=a.reduce((s,x)=>s+x.p,0),pe=a.filter(x=>x.g==='Pendiente').reduce((s,x)=>s+x.p,0);return `<div class="sr${n===sec?' on':''}"><div><b>${n}</b><small>de ${OWN[n]}</small></div><div class="num"><b>${money(t)}</b><small>${a.length} pza${pe?' · por cobrar '+money(pe):''}</small></div></div>`;}).join('')+'<div class="sr tot"><div><b>Total</b></div><div class="num"><b>'+money(data.sales.reduce((s,x)=>s+x.p,0))+'</b><small>'+data.sales.length+' pza</small></div></div></div>';
   $('#salesList').innerHTML=[...mySales].reverse().map(s=>`<div class="sale"><div class="r"><b>${esc(s.m)} · T${esc(s.t)}</b><b>${money(s.p)}</b></div><div class="r" style="color:var(--muted);font-size:14px"><span>${esc(s.n||'')} ${s.w?'· '+esc(s.w):''}</span><span><span class="pill ${s.g==='Pendiente'?'p':'o'}">${esc(s.g||'Pagado')}</span></span></div><div style="color:var(--muted);font-size:13px">${esc(iso(s.d).split('-').reverse().slice(0,2).join('/'))}</div>${s.id?`<button class="x" data-id="${esc(s.id)}">Anular</button>`:''}</div>`).join('')||'<p style="color:var(--muted)">Todavía no hay ventas de '+sec+'.</p>';
   $('#salesList').querySelectorAll('.x').forEach(b=>b.onclick=()=>voidSale(b.dataset.id));
   // inventario
