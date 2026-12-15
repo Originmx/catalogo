@@ -152,6 +152,7 @@ nav button.on{color:var(--acc);font-weight:700}
       <h1 style="margin:8px 0">¡Venta registrada!</h1>
       <p id="doneTxt" style="color:var(--muted)"></p>
       <button class="btn" id="again">Registrar otra venta</button>
+      <button class="btn ghost" id="home" style="margin-top:10px">🏠 Volver al inicio</button>
       <button class="btn ghost" id="undo" style="margin-top:10px">Me equivoqué: anular esta venta</button>
     </section>
 
@@ -336,7 +337,7 @@ $('#pinbtn').onclick=async()=>{
 $('#pin').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pinbtn').click(); });
 $('#q').oninput=render; $('#q2').oninput=render; $('#price').oninput=sum; $('#client').oninput=sum;
 $('#payOk').onclick=()=>setPay('Pagado'); $('#payPend').onclick=()=>setPay('Pendiente');
-$('#save').onclick=save; $('#cancel').onclick=reset; $('#chosen').onclick=reset; $('#again').onclick=reset;
+$('#save').onclick=save; $('#cancel').onclick=reset; $('#chosen').onclick=reset; $('#again').onclick=reset; $('#home').onclick=reset;
 $('#undo').onclick=()=>voidSale(lastId);
 $('#whoBtn').onclick=()=>{ who=''; localStorage.removeItem(WHO_KEY); start(); };
 document.querySelectorAll('#whoScreen [data-w]').forEach(b=>b.onclick=()=>{ who=b.dataset.w; localStorage.setItem(WHO_KEY,who); start(); });
