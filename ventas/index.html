@@ -47,7 +47,7 @@ input:focus{outline:2px solid var(--acc);border-color:var(--acc)}
 .seg button.sel.ok{background:var(--ok);border-color:var(--ok);color:#06210f}
 .seg button.sel.pend{background:var(--warn);border-color:var(--warn);color:#2a1a02}
 .quick{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.quick button{font:inherit;font-size:15px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:8px 14px}
+.quick button{font:inherit;font-size:16px;min-height:48px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:8px 14px}
 .btn{display:block;width:100%;font:inherit;font-weight:700;font-size:19px;border:0;border-radius:14px;padding:18px;background:var(--acc);color:var(--accink)}
 .btn:disabled{opacity:.35}
 .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500;font-size:16px;padding:12px}
@@ -114,7 +114,7 @@ nav button.on{color:var(--acc);font-weight:700}
         <div class="chips" id="sizes"></div>
         <div id="more" class="hide">
           <h2>3 · Precio</h2>
-          <input id="price" type="number" inputmode="numeric" placeholder="Precio de venta">
+          <input id="price" type="number" inputmode="numeric" placeholder="¿En cuánto lo vendiste?">
           <div class="quick" id="quick"></div>
           <h2>4 · ¿Quién lo compró? <span style="text-transform:none;letter-spacing:0;color:var(--muted)">(opcional)</span></h2>
           <input id="client" type="text" placeholder="Nombre del cliente" autocomplete="off">
@@ -240,8 +240,9 @@ function pickModel(k){
 function showMore(){
   $('#more').classList.remove('hide'); const m=sel.model;
   if(!$('#price').value||$('#price').dataset.k!==m.b+m.m){ $('#price').value=m.p; $('#price').dataset.k=m.b+m.m; }
-  $('#quick').innerHTML=`<button data-v="${m.p}">Lista ${money(m.p)}</button>`+(m.pm&&m.pm!==m.p?`<button data-v="${m.pm}">Mínimo ${money(m.pm)}</button>`:'');
-  $('#quick').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#price').value=b.dataset.v;sum();});
+  $('#quick').innerHTML=`<button id="qList" data-v="${m.p}">Precio de lista ${money(m.p)}</button><button id="qOther">Otro precio</button>`;
+  $('#qList').onclick=()=>{$('#price').value=m.p;sum();};
+  $('#qOther').onclick=()=>{$('#price').value='';sum();$('#price').focus();};
   sum(); setTimeout(()=>$('#more').scrollIntoView({behavior:'smooth',block:'start'}),50);
 }
 function sum(){
