@@ -111,11 +111,11 @@ nav button.on{color:var(--acc);font-weight:700}
 <section id="whoScreen" class="login hide">
   <img src="../logo.png" alt="ORIGIN">
   <p>¿Quién va a registrar ventas?</p>
-  <div class="who-btns"><button class="btn" data-w="Cesar">Cesar</button><button class="btn" data-w="Mamá">Mamá</button></div>
+  <div class="who-btns"><button class="btn" data-w="Cesar">Cesar</button><button class="btn" data-w="Mamá">Mamá</button><button class="btn" data-w="Anna">Anna</button></div>
 </section>
 
 <div id="app" class="hide">
-  <div class="top"><img src="../logo.png" alt="ORIGIN"><button class="who" id="whoBtn"></button><div class="secbar" id="secbar"></div></div>
+  <div class="top"><button class="who hide" id="back">← Atrás</button><img src="../logo.png" alt="ORIGIN"><button class="who" id="whoBtn"></button><div class="secbar" id="secbar"></div></div>
   <main>
     <div id="tip"></div><div id="banner"></div>
 
@@ -141,6 +141,8 @@ nav button.on{color:var(--acc);font-weight:700}
           <input id="client" type="text" placeholder="Nombre del cliente" autocomplete="off">
           <h2>5 · ¿Ya pagó?</h2>
           <div class="seg"><button id="payOk" class="sel ok">Pagado</button><button id="payPend">Pendiente</button></div>
+          <div id="methWrap"><h2>6 · ¿Cómo pagó?</h2>
+          <div class="seg"><button id="mEf">💵 Efectivo</button><button id="mTr">🏦 Transferencia</button></div></div>
           <div class="sum" id="sum"></div>
           <button class="btn" id="save">Registrar venta</button>
           <button class="btn ghost" id="cancel" style="margin-top:10px">Cancelar</button>
@@ -196,7 +198,7 @@ const money=n=>'$'+Math.round(n).toLocaleString('es-MX');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let pin=localStorage.getItem(PIN_KEY)||'', who=localStorage.getItem(WHO_KEY)||'';
 let data={items:[],sales:[]}, queue=JSON.parse(localStorage.getItem(QUEUE_KEY)||'[]');
-let sel={model:null,size:null,pay:'Pagado'}, lastId=null, online=true;
+let sel={model:null,size:null,pay:'Pagado',meth:''}, lastId=null, online=true;
 const SECS=['Hombre','Mujer','Bebé']; let sec=localStorage.getItem('origin_sec')||'Hombre'; if(!SECS.includes(sec)) sec='Hombre';
 const secOfItem=i=>i.s||'Hombre';
 const secOfSale=x=>{ const it=data.items.find(i=>i.b===x.b&&i.m===x.m); return it?secOfItem(it):'Hombre'; };
@@ -270,7 +272,7 @@ function render(){
   $('#invList').innerHTML=ms2.map(x=>`<div class="sale"><div class="r"><b>${esc(x.m)}</b><b>${x.tot}</b></div><div style="color:var(--muted);font-size:14px">${esc(x.b)}</div><div style="margin-top:6px;font-size:15px">${x.sizes.filter(s=>s.e>0).map(s=>`T${esc(s.t)}: <b>${s.e}</b>`).join(' &nbsp; ')}</div></div>`).join('');
 }
 function pickModel(k){
-  const m=models().find(x=>(x.b+'|'+x.m)===k); sel={model:m,size:null,pay:'Pagado'};
+  const m=models().find(x=>(x.b+'|'+x.m)===k); sel={model:m,size:null,pay:'Pagado',meth:''}; setPay('Pagado'); $('#back').classList.remove('hide');
   $('#stepModel').classList.add('hide'); $('#stepRest').classList.remove('hide'); $('#more').classList.add('hide');
   $('#chosen').innerHTML=`<span>${esc(m.m)}<small>${esc(m.b)}</small></span><span class="n">Cambiar</span>`;
   showPhoto(photos(m.b+'|'+m.m));
@@ -295,20 +297,21 @@ function showMore(){
 function sum(){
   if(!sel.model) return;
   const p=+$('#price').value||0, c=$('#client').value.trim();
-  $('#sum').innerHTML=`<b>${esc(sel.model.m)}</b> · talla <b>${esc(sel.size)}</b><br>${money(p)} · ${sel.pay}${c?' · '+esc(c):''}`;
-  $('#save').disabled=!(sel.size&&p>0);
+  $('#sum').innerHTML=`<b>${esc(sel.model.m)}</b> · talla <b>${esc(sel.size)}</b><br>${money(p)} · ${sel.pay}${sel.pay==='Pagado'&&sel.meth?' ('+sel.meth+')':''}${c?' · '+esc(c):''}`;
+  $('#save').disabled=!(sel.size&&p>0&&(sel.pay!=='Pagado'||sel.meth));
 }
-function setPay(v){ sel.pay=v; $('#payOk').className=v==='Pagado'?'sel ok':''; $('#payPend').className=v==='Pendiente'?'sel pend':''; sum(); }
-function reset(){ sel={model:null,size:null,pay:'Pagado'}; $('#client').value=''; $('#price').value=''; setPay('Pagado'); $('#stepRest').classList.add('hide'); $('#stepModel').classList.remove('hide'); $('#q').value=''; show('sell'); render(); window.scrollTo({top:0}); }
+function setMeth(v){ sel.meth=v; $('#mEf').className=v==='Efectivo'?'sel ok':''; $('#mTr').className=v==='Transferencia'?'sel ok':''; sum(); }
+function setPay(v){ sel.pay=v; $('#methWrap').classList.toggle('hide',v!=='Pagado'); if(v!=='Pagado'){sel.meth=''; $('#mEf').className=''; $('#mTr').className='';} $('#payOk').className=v==='Pagado'?'sel ok':''; $('#payPend').className=v==='Pendiente'?'sel pend':''; sum(); }
+function reset(){ sel={model:null,size:null,pay:'Pagado',meth:''}; setMeth(''); $('#back').classList.add('hide'); $('#client').value=''; $('#price').value=''; setPay('Pagado'); $('#stepRest').classList.add('hide'); $('#stepModel').classList.remove('hide'); $('#q').value=''; show('sell'); render(); window.scrollTo({top:0}); }
 async function save(){
   const c=$('#client').value.trim(), id='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const s={id,b:sel.model.b,m:sel.model.m,t:sel.size,price:String(+$('#price').value),note:c?'Vendido a '+c:'Vendido en bazar',pay:sel.pay,who};
+  const s={id,b:sel.model.b,m:sel.model.m,t:sel.size,price:String(+$('#price').value),note:(c?'Vendido a '+c:'Vendido en bazar')+(sel.pay==='Pagado'&&sel.meth?' · '+sel.meth:''),pay:sel.pay,who};
   $('#save').disabled=true; $('#save').textContent='Guardando…';
   lastId=id; let sent=false;
   try{ const r=await call({action:'sale',...s}); if(r.ok) sent=true; else if(r.error==='pin'){logout();return;} else { alert('No se registró: '+r.error); $('#save').textContent='Registrar venta'; $('#save').disabled=false; return; } }
   catch(e){ queue.push(s); localStorage.setItem(QUEUE_KEY,JSON.stringify(queue)); online=false; }
   $('#save').textContent='Registrar venta';
-  $('#doneTxt').innerHTML=`${esc(s.m)} · talla ${esc(s.t)}<br><b>${money(+s.price)}</b> · ${s.pay}`+(sent?'':'<br><span style="color:var(--warn)">Sin señal: quedó guardada en el teléfono y se enviará sola.</span>');
+  $('#doneTxt').innerHTML=`${esc(s.m)} · talla ${esc(s.t)}<br><b>${money(+s.price)}</b> · ${s.pay}${s.pay==='Pagado'&&sel.meth?' ('+sel.meth+')':''}`+(sent?'':'<br><span style="color:var(--warn)">Sin señal: quedó guardada en el teléfono y se enviará sola.</span>');
   $('#undo').classList.toggle('hide',!sent);
   document.querySelectorAll('#v-sell,#v-sales,#v-inv').forEach(e=>e.classList.add('hide')); $('#v-done').classList.remove('hide');
   if(sent) await load(); else { const it=data.items.find(i=>i.b===s.b&&i.m===s.m&&i.t===s.t); if(it&&it.e>0) it.e--; data.sales.push({d:todayIso(),b:s.b,m:s.m,t:s.t,p:+s.price,n:s.note,g:s.pay,w:who,id:''}); render(); }
@@ -338,6 +341,7 @@ $('#pinbtn').onclick=async()=>{
 };
 $('#pin').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pinbtn').click(); });
 $('#q').oninput=render; $('#q2').oninput=render; $('#price').oninput=sum; $('#client').oninput=sum;
+$('#mEf').onclick=()=>setMeth('Efectivo'); $('#mTr').onclick=()=>setMeth('Transferencia'); $('#back').onclick=reset;
 $('#payOk').onclick=()=>setPay('Pagado'); $('#payPend').onclick=()=>setPay('Pendiente');
 $('#save').onclick=save; $('#cancel').onclick=reset; $('#chosen').onclick=reset; $('#again').onclick=reset; $('#home').onclick=reset;
 $('#undo').onclick=()=>voidSale(lastId);
